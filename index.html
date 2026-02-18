@@ -380,15 +380,43 @@
     setInterval(updateCountdown, 1000);
 
     // Email signup
-    document.getElementById('signupForm').addEventListener('submit', function (e) {
+    document.getElementById('signupForm').addEventListener('submit', async function (e) {
       e.preventDefault();
-      const input = document.getElementById('emailInput');
+      const input   = document.getElementById('emailInput');
+      const btn     = this.querySelector('.signup-btn');
+      const confirm = document.getElementById('signupConfirm');
+
       if (!input.value || !input.validity.valid) {
         input.focus();
         return;
       }
-      this.style.display = 'none';
-      document.getElementById('signupConfirm').classList.add('visible');
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting\u2026';
+
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: '5c52621b-eeed-4e17-a5e3-8956cd39f87c',
+          subject: 'New Waitlist Signup \u2014 Insurgents PH',
+          from_name: 'Insurgents PH Coming Soon',
+          replyto: input.value.trim().toLowerCase(),
+          message: input.value.trim().toLowerCase()
+        })
+      }).catch(() => null);
+
+      if (res && res.ok) {
+        this.style.display = 'none';
+        confirm.textContent = "You\u2019re on the list. \u2014 Stay tuned.";
+        confirm.classList.add('visible');
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Notify Me';
+        input.setCustomValidity('Something went wrong. Please try again.');
+        input.reportValidity();
+        input.setCustomValidity('');
+      }
     });
   </script>
 </body>
